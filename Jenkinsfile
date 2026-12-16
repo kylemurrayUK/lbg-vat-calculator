@@ -1,21 +1,23 @@
 pipeline {
     agent any
+    environment {
+        dockerCreds         = credentials('dockerhub_login') // exposes dockerCreds_USR / dockerCreds_PSW
+        registry            = "${dockerCreds_USR}/vatcal"
+        registryCredentials = "dockerhub_login"
+        dockerImage         = "" // will be set later
+    }
     stages {
-        stage('Checkout') {
-            steps {
-                git url: 'https://github.com/kylemurrayUK/lbg-vat-calculator.git', branch: 'main'
-            }
-        }
-        stage('Build') {
+        stage('Run Tests') {
             steps {
                 sh 'npm install'
-                sh 'npm run build'
+                sh 'npm test'
             }
         }
-        stage('Archive') {
+        stage('Build Image') {
             steps {
-                sh 'tar -czf build.tar.gz build'
-                archiveArtifacts artifacts: 'build.tar.gz'
+                script {
+                    dockerImage = docker.build(registry)
+                }
             }
         }
     }
