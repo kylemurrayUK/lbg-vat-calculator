@@ -1,8 +1,8 @@
 # stage 1 – building the webpack 
 FROM node:19-alpine AS build 
 WORKDIR /app 
-COPY package.json . 
-RUN npm install 
+COPY package*.json ./
+RUN npm ci
 COPY . . 
 RUN npm run build 
 # stage 2 – transfer to nginx image 
