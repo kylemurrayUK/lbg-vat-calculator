@@ -21,13 +21,13 @@ variable "subnet_id" {
 }
 variable "security_group_ids" {
   description = "List of security group IDs to attach to the instance"
-  type        = list(string)
+  type        = string
 }
 resource "aws_instance" "docker_server" {
   ami                         = "resolve:ssm:/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
   instance_type               = "t3.medium"
   subnet_id                   = var.subnet_id
-  vpc_security_group_ids      = var.security_group_ids
+  vpc_security_group_ids      = [var.security_group_ids]
   tags = {
     Name = "DockerServer"
   }
